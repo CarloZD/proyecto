@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API</title>
+</head>
+<body>
+    <h1>Gestión de Items </h1>
+
+    <h2>Agregar Item</h2>
+    <input type="text" id="nombre" placeholder="Nombre">
+    <input type="text" id="descripcion" placeholder="Descripción">
+    <button onclick="agregarItem()">Agregar</button>
+
+    <h2>Lista de Items</h2>
+    <button onclick="cargarItems()">Mostrar Items</button>
+    <ul id="lista"></ul>
+
+    <h2>Usuarios Externos</h2>
+    <button onclick="cargarUsuarios()">Mostrar Usuarios</button>
+    <ul id="usuarios"></ul>
+
+    <script>
+        async function cargarItems() {
+            const res = await fetch('/items');
+            const data = await res.json();
+
+            const lista = document.getElementById('lista');
+            lista.innerHTML = '';
+
+            data.forEach(item => {
+                lista.innerHTML += `<li>${item.id} - ${item.nombre} (${item.descripcion})</li>`;
+            });
+        }
+
+        async function agregarItem() {
+            const nombre = document.getElementById('nombre').value;
+            const descripcion = document.getElementById('descripcion').value;
+
+            await fetch('/items', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, descripcion })
+            });
+
+            cargarItems();
+        }
+
+        async function cargarUsuarios() {
+            const res = await fetch('/usuarios?simple=true');
+            const data = await res.json();
+
+            const lista = document.getElementById('usuarios');
+            lista.innerHTML = '';
+
+            data.forEach(u => {
+                lista.innerHTML += `<li>${u.nombre} - ${u.email}</li>`;
+            });
+        }
+    </script>
+</body>
+</html>
